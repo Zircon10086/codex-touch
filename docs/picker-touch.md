@@ -2,6 +2,8 @@
 
 # Picker and dialog touch development
 
+See the [v0.179.0 release notes](releases/v0.179.0.md) for current build and validation results. The following acceptance record is historical.
+
 These controls ship in codex-touch v0.3.0, pinned to Codex 0.169.0. The separate package is `~/codex-touch-build/packages/touch-pickers-0.169.0`. On 2026-11-18, the user confirmed on-device testing and authorized promotion to the development phone's daily launcher. The v0.2.0 Release and its package are preserved.
 
 ## Coverage inventory

@@ -6,6 +6,15 @@
 
 No unreleased changes.
 
+## [0.179.0] - 2026-12-22
+
+- Adapt the complete codex-touch TUI patch to upstream Codex `rust-v0.179.0` and align the project version directly with the upstream version.
+- Update the pinned Rust toolchain to 1.99.1 and normalize the upstream release lockfile without changing third-party dependencies.
+- Keep 0.179.0 source, target cache, and package paths separate from retained 0.169.0 installations.
+- Use the upstream option viewport and runtime bindings for submission, skipping and question navigation. Preserve task identity across command center refreshes and support the new keyboard guide and narrow list fallback.
+- Verify the official V8 archive and bindings against the pinned checkout to avoid building V8 with Bazel on the phone.
+- Pass 1,384 distinct Rust regressions, local model checks and extended PTY tests against the separate ARM64 package. Manual touch acceptance is pending.
+
 ## [0.3.0] - 2026-11-18
 
 - Publish v0.3.0 as source with SHA-256 checksums. Confirmed version updates now include a matching GitHub Release in the same delivery.

@@ -22,12 +22,12 @@ apt-get install -y build-essential cmake pkg-config libssl-dev libcap-dev lld gi
 Install rustup for the ordinary build user using the [official instructions](https://rustup.rs/). If rustup is already available, install the pinned toolchain:
 
 ```sh
-rustup toolchain install 1.95.0 --profile minimal --component rustfmt --component clippy --component rust-src
-rustup run 1.95.0 rustc --version
+rustup toolchain install 1.99.1 --profile minimal --component rustfmt --component clippy --component rust-src
+rustup run 1.99.1 rustc --version
 cc -dumpmachine
 ```
 
-`cc -dumpmachine` should print `aarch64-linux-gnu`. The build scripts select Rust 1.95.0 themselves; changing the global default toolchain is unnecessary.
+`cc -dumpmachine` should print `aarch64-linux-gnu`. The build scripts select Rust 1.99.1 themselves; changing the global default toolchain is unnecessary.
 
 ## First build
 
@@ -45,14 +45,15 @@ Default directories:
 
 ```text
 ~/codex-touch-build/
-  upstream/                     Pinned upstream source with the patch
-  target/                       Rust incremental cache
+  upstream-0.179.0/             Pinned upstream source with the patch
+  baseline-upstream-0.179.0/    Optional unpatched baseline source
+  target-0.179.0/               Rust incremental cache
   downloads/                    Upstream packaging dependencies
   logs/                         Build logs
-  packages/touch-pickers-0.169.0/ Complete adapted package
+  packages/touch-pickers-0.179.0/ Complete adapted package
 ```
 
-Builds use one Cargo job, the `dev-small` profile, LLD, and `--locked`. Codex's own helpers compile locally; third-party V8 and ripgrep artifacts are downloaded and verified according to upstream packaging. The build does not start a Codex session or read your regular API configuration.
+Builds default to one Cargo job, the `dev-small` profile, LLD and `--locked`. Codex helpers compile locally. The scripts download or reuse the sandboxed ARM64 V8 archive and matching Rust bindings. They verify both SHA-256 digests against the pinned upstream commit before passing the pair to the packager. This avoids a local Bazel build. The upstream packager verifies ripgrep. Building does not start a Codex session or read your normal API configuration.
 
 Initial downloads and compilation take time. On the development phone, the first baseline attempt through successful packaging took about 42.5 minutes, including download, debugging, and cooling. Incremental builds are much faster. See the [baseline measurements](baseline-build.md) and [current feature record](shortcut-touch.md); these observations are not minimum requirements.
 
@@ -89,8 +90,8 @@ To return to a retained older package, point `CODEX_TOUCH_PACKAGE` to it. `CODEX
 ## Validation
 
 ```sh
-bash scripts/check.sh --upstream-source "$HOME/codex-touch-build/upstream" --rust-tests
-bash scripts/check.sh --touch-package "$HOME/codex-touch-build/packages/touch-pickers-0.169.0"
+bash scripts/check.sh --upstream-source "$HOME/codex-touch-build/upstream-0.179.0" --rust-tests
+bash scripts/check.sh --touch-package "$HOME/codex-touch-build/packages/touch-pickers-0.179.0"
 ```
 
 Both are longer-running checks. The first Rust test build adds compilation caches; package checks start temporary local services and pseudoterminals. Android touch, keyboard behavior, and other Termux versions still need device testing.

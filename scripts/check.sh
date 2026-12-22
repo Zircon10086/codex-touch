@@ -40,7 +40,7 @@ for path in README.md LICENSE NOTICE VERSION CHANGELOG.md AGENTS.md CONTRIBUTING
     .gitignore .gitattributes .editorconfig docs/design.md \
     docs/development.md docs/build.md docs/termux-touch.md src/README.md tests/README.md scripts/check.sh \
     scripts/probe-termux-ime.sh tests/probe_pty.py upstream.json \
-    scripts/build-baseline.sh scripts/prepare-lock.py tests/test_prepare_lock.py \
+    scripts/build-baseline.sh scripts/prepare-lock.py scripts/prepare-v8.py tests/test_prepare_lock.py tests/test_prepare_v8.py \
     tests/baseline_smoke.py docs/baseline-build.md scripts/build-touch.sh \
     scripts/prepare-touch.py scripts/run-touch.sh scripts/test-touch.sh tests/touch_pty.py \
     src/async-question-touch.patch src/LICENSE.upstream src/NOTICE.upstream docs/phase1.md docs/shortcut-touch.md docs/picker-touch.md tests/test_prepare_touch.py \
@@ -74,8 +74,15 @@ bash scripts/build-touch.sh --help >/dev/null
 python3 -c 'import ast; from pathlib import Path; [ast.parse(Path(p).read_text()) for p in ("scripts/prepare-touch.py", "tests/touch_pty.py")]'
 git_cmd apply --numstat src/async-question-touch.patch >/dev/null
 bash scripts/build-baseline.sh --help >/dev/null
-python3 -m json.tool upstream.json >/dev/null
+python3 -B - <<'PYTHON'
+import json
+from pathlib import Path
+pin = json.loads(Path("upstream.json").read_text())
+if pin["tag"] != "rust-v" + Path("VERSION").read_text().strip():
+    raise SystemExit("VERSION must match the pinned Codex release")
+PYTHON
 python3 -B tests/test_prepare_lock.py
+python3 -B tests/test_prepare_v8.py
 # Keep temporary fixture repositories in the same environment as their Git.
 if command -v git >/dev/null 2>&1; then
     python3 -B tests/test_prepare_touch.py
@@ -91,7 +98,7 @@ if [[ -n "$upstream_source" ]]; then
     python3 -B scripts/prepare-touch.py "$upstream_source" --check
 fi
 if "$rust_tests"; then
-    bash scripts/test-touch.sh "${upstream_source:-${CODEX_TOUCH_BUILD_DIR:-$HOME/codex-touch-build}/upstream}"
+    bash scripts/test-touch.sh "$upstream_source"
 fi
 if [[ -n "$touch_package" ]]; then
     python3 -B tests/baseline_smoke.py "$touch_package"

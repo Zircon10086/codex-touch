@@ -8,10 +8,12 @@ Add tests for observable behavior and register them with `scripts/check.sh`. Pre
 
 `test_prepare_lock.py` verifies that lockfile normalization changes only local package versions, rejects unknown inputs or unexpected output hashes, and supports read-only and repeated checks.
 
+`test_prepare_v8.py` checks cache reuse, incomplete downloads, checksum failures and symlink rejection using synthetic data.
+
 `baseline_smoke.py` checks the built package's version and helpers, app-server initialization, and a loopback model-driven code-execution round trip. It also exercises the default-daemon TUI in a synthetic PTY and stops the test daemon. It uses temporary HOME/CODEX_HOME and sends only synthetic data to a local service:
 
 ```sh
-bash scripts/check.sh --baseline-package "$HOME/codex-touch-build/packages/baseline-0.169.0"
+bash scripts/check.sh --baseline-package "$HOME/codex-touch-build/packages/baseline-0.179.0"
 ```
 
 Without `--baseline-package`, basic checks do not launch a built Codex package.
@@ -29,3 +31,5 @@ Command center and interrupt coverage adds `status_indicator`. `live_center` inc
 `scripts/check-docs.py` validates English/Chinese document pairs, language-switch links, local Markdown links, and the current version in both READMEs and changelogs. It is included in the basic check entry point.
 
 Development picker/dialog coverage is registered as one deduplicated Rust run. The runner unsets `CODEX_TOUCH` for default-off regressions and rejects filters that select no tests. Package checks now use `touch_pty.py --extended` for command completion, resume toolbar/preview/cancel/open, a generic model dialog, and direct CLI resume. Use a new `touch-pickers` build; to repeat only the historical v0.2.0 PTY, run the Python test directly without `--extended`. See [coverage](../docs/picker-touch.md).
+
+On 0.179.0 the extended PTY opens and closes help in the wide docked command center. It then resizes to 82 columns to check full-width filters, chord search, back and task opening.

@@ -4,11 +4,11 @@
 
 Touch controls for Codex in Termux. Tap shortcut hints to perform actions that would otherwise require Shift or other keyboard combinations on a phone.
 
-This project maintains a Rust TUI patch and on-device build tools for **Codex 0.169.0**. It builds a separate adapted client using the existing mouse protocol and runtime key bindings. No Termux APK modification is required. The project is independently maintained and is not affiliated with OpenAI.
+This project maintains a Rust TUI patch and on-device build tools for **Codex 0.179.0**. It builds a separate adapted client using the existing mouse protocol and runtime key bindings. No Termux APK modification is required. The project is independently maintained and is not affiliated with OpenAI.
 
-Current version: **0.3.0**. See the [changelog](CHANGELOG.md), [release notes](docs/releases/v0.3.0.md), and [v0.3.0 Release](https://github.com/Zircon10086/codex-touch/releases/tag/v0.3.0). This release provides source and checksums; build the client using the instructions below. No prebuilt binary is included.
+Current version **0.179.0**. See the [changelog](CHANGELOG.md), [release notes](docs/releases/v0.179.0.md) and [GitHub Release](https://github.com/Zircon10086/codex-touch/releases/tag/v0.179.0). The release contains source and SHA-256 checksums. Build the client using the steps below.
 
-Version 0.3.0 adds resume/fork picker, dialog, completion, and navigation controls. On-device testing was confirmed on 2026-11-18; see [coverage and acceptance](docs/picker-touch.md).
+Starting with 0.179.0, the project version matches the Codex stable release it supports. The [manual phone acceptance](docs/picker-touch.md) on 2026-11-18 applies to v0.3.0 only.
 
 ## Features and scope
 
@@ -29,7 +29,7 @@ Touch support is opt-in through `CODEX_TOUCH=1` and targets the default full-scr
 
 The verified environment is Debian chroot on an ARM64 Android phone, with Termux providing the terminal. The target is `aarch64-unknown-linux-gnu` (glibc); the resulting package runs inside a compatible Linux userspace. Other Termux distribution channels, proot, and other architectures have not received equivalent validation.
 
-Prepare Debian and install the dependencies and pinned Rust 1.95.0 toolchain using the [phone build guide](docs/build.md). Inside that environment, use a Linux filesystem:
+Prepare Debian and install the dependencies and pinned Rust 1.99.1 toolchain using the [phone build guide](docs/build.md). Inside that environment, use a Linux filesystem:
 
 ```sh
 git clone https://github.com/Zircon10086/codex-touch.git
@@ -39,7 +39,7 @@ bash scripts/build-touch.sh
 bash scripts/run-touch.sh
 ```
 
-The default build directory is `~/codex-touch-build`; the output is `packages/touch-pickers-0.169.0`. Existing packages are never overwritten. Set `CODEX_TOUCH_PACKAGE` to a new directory for later builds. Building the unmodified baseline first is optional.
+The default build directory is `~/codex-touch-build`; the output is `packages/touch-pickers-0.179.0`. Existing packages are never overwritten. Set `CODEX_TOUCH_PACKAGE` to a new directory for later builds. Building the unmodified baseline first is optional.
 
 The launcher sets `CODEX_TOUCH=1` without changing HOME or CODEX_HOME. Running it as the same Linux user as your regular Codex shares configuration and sessions. Set a separate `CODEX_HOME` if you want isolation. It does not replace your regular `codex` command.
 
@@ -47,14 +47,14 @@ A full build downloads dependencies and uses substantial disk space. The initial
 
 ## Verification and contributions
 
-Version 0.3.0 passed 1,297 distinct Rust regressions on 2026-11-18. On-device testing was subsequently confirmed. See the [validation record](docs/picker-touch.md) for package tests and acceptance details.
+The [release notes](docs/releases/v0.179.0.md) describe automated coverage and the remaining manual checks for this version.
 
 As of 2026-11-17, 409 distinct Rust regression tests, isolated model/tool round trips, SGR mouse PTY checks, and terminal restoration checks passed. On-device testing confirmed the main asynchronous answer paths, followed by the agent command center and interrupt hint fixes. Detailed evidence and remaining gaps are recorded in [phase one](docs/phase1.md) and [shortcut testing](docs/shortcut-touch.md). Automated tests do not establish Android keyboard behavior.
 
 ```sh
 bash scripts/check.sh
-bash scripts/check.sh --upstream-source "$HOME/codex-touch-build/upstream" --rust-tests
-bash scripts/check.sh --touch-package "$HOME/codex-touch-build/packages/touch-pickers-0.169.0"
+bash scripts/check.sh --upstream-source "$HOME/codex-touch-build/upstream-0.179.0" --rust-tests
+bash scripts/check.sh --touch-package "$HOME/codex-touch-build/packages/touch-pickers-0.179.0"
 ```
 
 Basic checks require Bash, Python 3.11+ with its standard library, Git, and common Unix tools. GitHub Actions runs those checks. Rust compilation and actual-package validation are explicit, longer-running steps. See [CONTRIBUTING.md](CONTRIBUTING.md) to contribute.

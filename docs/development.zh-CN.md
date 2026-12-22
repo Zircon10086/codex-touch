@@ -37,7 +37,7 @@ git -c safe.directory="$(pwd -P)" status
 
 - `VERSION` 为版本号的唯一来源，格式为 `X.Y.Z`，标签为 `vX.Y.Z`。
 - `0.2.0` 是首个功能版本，`0.1.0` 是历史框架基线。开发期间的未发布变化写入 `Unreleased`，不必每次提交都改版本号。
-- 0.x 阶段新增功能或不兼容变化递增次版本，兼容性修复递增修订版本；到 1.0.0 后遵循稳定接口的语义化版本规则。
+- 从 0.179.0 起，项目版本与 `upstream.json` 锁定的官方 Codex 稳定版完全一致。适配期间的修复记入 `Unreleased`，随下一次上游版本更新发布。
 - 准备版本时，在同一提交中更新 `VERSION`、README 当前版本和带日期的变更记录，检查通过后创建附注标签。
 - 已共享的版本标签不移动；需要修正时提交新版本。
 
@@ -62,8 +62,8 @@ git -c safe.directory="$(pwd -P)" status
 
 ```sh
 # 从 codex-touch 仓库目录执行，输出保持原累计补丁文件名
-git -C "$HOME/codex-touch-build/upstream" diff --binary HEAD -- codex-rs/tui > src/async-question-touch.patch
-python3 -B scripts/prepare-touch.py "$HOME/codex-touch-build/upstream" --check
+git -C "$HOME/codex-touch-build/upstream-0.179.0" diff --binary HEAD -- codex-rs/tui > src/async-question-touch.patch
+python3 -B scripts/prepare-touch.py "$HOME/codex-touch-build/upstream-0.179.0" --check
 ```
 
 仅导出 TUI 目录，已知 Cargo.lock 元数据修正由 `prepare-lock.py` 独立维护。不要夹带其他源码改动。Rust 测试筛选位于 `scripts/test-touch.sh`；新增范围应接入统一入口，不能只在本地单独运行。

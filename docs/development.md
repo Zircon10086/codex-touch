@@ -37,7 +37,7 @@ When an identity is not configured, provide `user.name` and `user.email` with on
 
 - `VERSION` is the version source of truth: `X.Y.Z`, with tag `vX.Y.Z`.
 - Version 0.2.0 is the first functional release; 0.1.0 is the historical scaffold. Put development changes under `Unreleased` without bumping the version for every commit.
-- During 0.x development, increment the minor version for features or incompatible changes, and the patch version for compatible fixes. Use stable semantic-versioning expectations from 1.0.0 onward.
+- From 0.179.0 onward, match the stable upstream Codex version in `upstream.json` exactly. Keep unreleased fixes under `Unreleased` until the next upstream version.
 - Update VERSION, both READMEs, both changelogs, and release notes together. Create an annotated tag on the validated commit.
 - Never move a published tag; publish a new version to correct it.
 
@@ -61,8 +61,8 @@ Actual-package validation is described in [phase one](phase1.md). `--rust-tests`
 Keep the upstream checkout's HEAD at the commit pinned in `upstream.json`. Do not commit adaptations in that checkout and move HEAD away from the baseline. The patch in this repository is the versioned adaptation. After editing, mark each new file with `git add -N <specific-new-file>` in the upstream checkout, then export from the codex-touch repository:
 
 ```sh
-git -C "$HOME/codex-touch-build/upstream" diff --binary HEAD -- codex-rs/tui > src/async-question-touch.patch
-python3 -B scripts/prepare-touch.py "$HOME/codex-touch-build/upstream" --check
+git -C "$HOME/codex-touch-build/upstream-0.179.0" diff --binary HEAD -- codex-rs/tui > src/async-question-touch.patch
+python3 -B scripts/prepare-touch.py "$HOME/codex-touch-build/upstream-0.179.0" --check
 ```
 
 Export only the TUI directory. `prepare-lock.py` maintains the known Cargo.lock metadata correction separately. Do not include unrelated edits. Register additional Rust test filters in `scripts/test-touch.sh` rather than relying on an unrecorded local command.

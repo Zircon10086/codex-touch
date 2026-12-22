@@ -40,6 +40,10 @@ PY
 rustup run "${pin[3]}" rustc --version
 
 build_root="$(python3 -c 'from pathlib import Path; import sys; print(Path(sys.argv[1]).expanduser().resolve())' "$build_root")"
+upstream_dir="${CODEX_TOUCH_UPSTREAM_SOURCE:-$build_root/upstream-${pin[1]#rust-v}}"
+target_dir="${CODEX_TOUCH_TARGET_DIR:-$build_root/target-${pin[1]#rust-v}}"
+upstream_dir="$(python3 -c 'from pathlib import Path; import sys; print(Path(sys.argv[1]).expanduser().resolve())' "$upstream_dir")"
+target_dir="$(python3 -c 'from pathlib import Path; import sys; print(Path(sys.argv[1]).expanduser().resolve())' "$target_dir")"
 case "$build_root/" in
     /storage/*|/sdcard/*|/mnt/media_rw/*)
         printf 'Use the Linux filesystem for source, executables and caches.\n' >&2
@@ -47,6 +51,16 @@ case "$build_root/" in
 esac
 package_dir="${CODEX_TOUCH_PACKAGE:-$build_root/packages/touch-pickers-${pin[1]#rust-v}}"
 package_dir="$(python3 -c 'from pathlib import Path; import sys; print(Path(sys.argv[1]).expanduser().resolve())' "$package_dir")"
+case "$upstream_dir/" in
+    /storage/*|/sdcard/*|/mnt/media_rw/*)
+        printf 'Use the Linux filesystem for upstream source.\n' >&2
+        exit 1 ;;
+esac
+case "$target_dir/" in
+    /storage/*|/sdcard/*|/mnt/media_rw/*)
+        printf 'Use the Linux filesystem for Rust caches.\n' >&2
+        exit 1 ;;
+esac
 case "$package_dir/" in
     /storage/*|/sdcard/*|/mnt/media_rw/*)
         printf 'Use the Linux filesystem for executable packages.\n' >&2
@@ -56,12 +70,12 @@ esac
     || { printf 'Package already exists: %s\n' "$package_dir" >&2; exit 1; }
 mkdir -p "$build_root/logs" "$build_root/downloads" "$build_root/packages"
 
-if [[ ! -e "$build_root/upstream" ]]; then
-    git clone --depth 1 --single-branch --branch "${pin[1]}" "${pin[0]}" "$build_root/upstream"
+if [[ ! -e "$upstream_dir" ]]; then
+    git clone --depth 1 --single-branch --branch "${pin[1]}" "${pin[0]}" "$upstream_dir"
 fi
-[[ "$(git -C "$build_root/upstream" rev-parse HEAD)" == "${pin[2]}" ]] \
+[[ "$(git -C "$upstream_dir" rev-parse HEAD)" == "${pin[2]}" ]] \
     || { printf 'Source commit differs from upstream.json.\n' >&2; exit 1; }
-python3 -B "$project_root/scripts/prepare-touch.py" "$build_root/upstream"
+python3 -B "$project_root/scripts/prepare-touch.py" "$upstream_dir"
 
 # The upstream builder accepts a Cargo executable, but has no --locked option.
 # Keep this executable on the Linux filesystem, outside shared storage.
@@ -71,8 +85,8 @@ exec cargo "$@" --locked --timings
 SH
 chmod 755 "$build_root/cargo-locked"
 
-export CODEX_REPO_ROOT="$build_root/upstream"
-export CARGO_TARGET_DIR="$build_root/target"
+export CODEX_REPO_ROOT="$upstream_dir"
+export CARGO_TARGET_DIR="$target_dir"
 export TMPDIR="$build_root/downloads"
 export RUSTUP_TOOLCHAIN="${pin[3]}"
 export CARGO_BUILD_JOBS="${CODEX_TOUCH_JOBS:-1}"
@@ -82,6 +96,12 @@ export GIT_TERMINAL_PROMPT=0
 export CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUSTFLAGS='-C link-arg=-fuse-ld=lld'
 export PYTHONDONTWRITEBYTECODE=1
 export PYTHONUNBUFFERED=1
+
+# Upstream accepts a matched prebuilt pair in place of a local Bazel build.
+mapfile -t v8 < <(python3 -B "$project_root/scripts/prepare-v8.py" "${pin[4]}")
+[[ ${#v8[@]} == 3 ]] || { printf 'Could not verify the pinned V8 pair.\n' >&2; exit 1; }
+export RUSTY_V8_ARCHIVE="${v8[0]}" RUSTY_V8_SRC_BINDING_PATH="${v8[1]}"
+export RUSTY_V8_ARCHIVE_SHA256="${v8[2]}"
 
 log_path="$build_root/logs/build-$(date -u +%Y%m%dT%H%M%SZ).log"
 nice -n 5 python3 -B "$CODEX_REPO_ROOT/scripts/build_codex_package.py" \

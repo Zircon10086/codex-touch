@@ -2,15 +2,18 @@
 set -euo pipefail
 project_root="$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)"
 build_root="${CODEX_TOUCH_BUILD_DIR:-$HOME/codex-touch-build}"
-source_root="${1:-$build_root/upstream}"
+version="$(python3 -c 'import json, pathlib, sys; print(json.loads(pathlib.Path(sys.argv[1]).read_text())["tag"].removeprefix("rust-v"))' "$project_root/upstream.json")"
+toolchain="$(python3 -c 'import json, pathlib, sys; print(json.loads(pathlib.Path(sys.argv[1]).read_text())["rust_toolchain"])' "$project_root/upstream.json")"
+source_root="${1:-${CODEX_TOUCH_UPSTREAM_SOURCE:-$build_root/upstream-$version}}"
 python3 -B "$project_root/scripts/prepare-touch.py" "$source_root" --check
-export CARGO_TARGET_DIR="$build_root/target"
+export CARGO_TARGET_DIR="${CODEX_TOUCH_TARGET_DIR:-$build_root/target-$version}"
 export CARGO_BUILD_JOBS="${CODEX_TOUCH_JOBS:-1}"
 export CARGO_NET_GIT_FETCH_WITH_CLI=true
 export CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUSTFLAGS='-C link-arg=-fuse-ld=lld'
-export RUSTUP_TOOLCHAIN=1.95.0
+export RUSTUP_TOOLCHAIN="$toolchain"
 # Match upstream rust-ci-full-nextest-platform.yml for app-level async tests.
 export RUST_MIN_STACK=8388608
+export INSTA_UPDATE=no
 cd -- "$source_root/codex-rs"
 # Default-off regressions must not inherit the launcher's touch opt-in.
 unset CODEX_TOUCH

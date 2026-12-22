@@ -22,12 +22,12 @@ apt-get install -y build-essential cmake pkg-config libssl-dev libcap-dev lld gi
 在用于构建的普通用户下，按照 [rustup 官方说明](https://rustup.rs/)安装 rustup。已有 rustup 时直接安装固定工具链：
 
 ```sh
-rustup toolchain install 1.95.0 --profile minimal --component rustfmt --component clippy --component rust-src
-rustup run 1.95.0 rustc --version
+rustup toolchain install 1.99.1 --profile minimal --component rustfmt --component clippy --component rust-src
+rustup run 1.99.1 rustc --version
 cc -dumpmachine
 ```
 
-`cc -dumpmachine` 应为 `aarch64-linux-gnu`。项目构建脚本自行选择 Rust 1.95.0，无需修改全局默认版本。
+`cc -dumpmachine` 应为 `aarch64-linux-gnu`。项目构建脚本自行选择 Rust 1.99.1，无需修改全局默认版本。
 
 ## 首次构建
 
@@ -45,14 +45,15 @@ bash scripts/run-touch.sh
 
 ```text
 ~/codex-touch-build/
-  upstream/                     固定上游源码及补丁
-  target/                       Rust 增量缓存
+  upstream-0.179.0/             固定上游源码及补丁
+  baseline-upstream-0.179.0/    可选的无补丁基线源码
+  target-0.179.0/               Rust 增量缓存
   downloads/                    上游打包依赖
   logs/                         构建日志
-  packages/touch-pickers-0.169.0/ 完整适配包
+  packages/touch-pickers-0.179.0/ 完整适配包
 ```
 
-构建采用单个 Cargo 任务、`dev-small` 配置和 LLD，使用 `--locked`。Codex 自有辅助程序本地编译；V8、ripgrep 等第三方产物按上游构建流程下载并校验。构建脚本不会启动 Codex 会话或读取日用 API 配置。
+构建默认使用单个 Cargo 任务、`dev-small`、LLD 和 `--locked`。Codex 辅助程序在本机编译。脚本从上游固定提交读取 V8 校验值，下载或复用带沙箱的 ARM64 库和配套 Rust 绑定。两份文件通过 SHA-256 校验后，脚本将它们传给上游打包器，无需本机安装 Bazel。ripgrep 由上游打包工具校验。构建过程不启动 Codex 会话，也不读取日用 API 配置。
 
 首次下载和编译耗时较长。既有手机的基线首次尝试至成功约 42.5 分钟，包含下载、排障和降温；增量开发包通常快得多。空间与时间实测见[基线记录](baseline-build.zh-CN.md)和[当前功能记录](shortcut-touch.zh-CN.md)，不要把实测值当作最低资源要求。
 
@@ -89,8 +90,8 @@ CODEX_TOUCH_PACKAGE="$HOME/codex-touch-build/packages/touch-local" bash scripts/
 ## 验收
 
 ```sh
-bash scripts/check.sh --upstream-source "$HOME/codex-touch-build/upstream" --rust-tests
-bash scripts/check.sh --touch-package "$HOME/codex-touch-build/packages/touch-pickers-0.169.0"
+bash scripts/check.sh --upstream-source "$HOME/codex-touch-build/upstream-0.179.0" --rust-tests
+bash scripts/check.sh --touch-package "$HOME/codex-touch-build/packages/touch-pickers-0.179.0"
 ```
 
 两项均属于耗时检查。Rust 测试首次会增加编译缓存；程序包检查启动临时本机服务和伪终端。真实 Android 点按、软键盘以及不同 Termux 版本仍需实际设备验收。

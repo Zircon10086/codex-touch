@@ -351,9 +351,18 @@ trust_level = "trusted"
             until(lambda:draft_request() is not None,"Touch send did not deliver the exact multiline draft")
             assert draft_request().get("reasoning", {}).get("effort")=="high","Shift-up hint did not change reasoning"
             until(lambda:screen.find("shift+tab mode"),"Turn did not finish")
-            # Exercise a true modal owner, including a runtime chord from its own help.
+            # At wide widths upstream docks the center beside the conversation.
             os.write(master,b"\x1b[D")
-            until(lambda:screen.find("Agent command center") and screen.find("? help"),"Command center did not open")
+            until(lambda:screen.find("Command Center") and screen.find("? help"),"Command center dock did not open")
+            click("? help")
+            until(lambda:screen.find("Task shortcuts"),"Docked help did not open")
+            click("esc back")
+            until(lambda:screen.find("? help") and not screen.find("Task shortcuts"),"Docked help did not close")
+            # Below the split threshold the focused center owns the whole screen.
+            screen.resize(82,45)
+            fcntl.ioctl(slave,termios.TIOCSWINSZ,struct.pack("HHHH",45,82,0,0))
+            os.killpg(process.pid,signal.SIGWINCH)
+            until(lambda:screen.find("Agent command center") and screen.find("Working ") and screen.find("enter open"),"Full-width command center missing")
             click("Working ")
             until(lambda:screen.find("No matching tasks"),"Status tab tap did not filter")
             click("All ")
@@ -369,6 +378,10 @@ trust_level = "trusted"
             until(lambda:screen.find("Agent command center") and not screen.find("Task shortcuts"),"Center help back closed the whole view")
             click("enter open")
             until(lambda:screen.find("shift+tab mode") and not screen.find("Agent command center"),"Center open hint failed")
+            screen.resize(140,45)
+            fcntl.ioctl(slave,termios.TIOCSWINSZ,struct.pack("HHHH",45,140,0,0))
+            os.killpg(process.pid,signal.SIGWINCH)
+            until(lambda:screen.find("shift+tab mode"),"Conversation did not regain focus after resizing")
             if extended:
                 # Complete a command by touch; Tab inserts it before Enter executes it.
                 os.write(master,b"/res")
@@ -451,6 +464,6 @@ trust_level = "trusted"
 if __name__=="__main__":
     import argparse
     parser=argparse.ArgumentParser(description=__doc__);parser.add_argument("package",type=Path)
-    parser.add_argument("--extended",action="store_true",help="Exercise unreleased picker and modal touch controls")
+    parser.add_argument("--extended",action="store_true",help="Exercise picker and modal touch controls")
     args=parser.parse_args()
     exercise(args.package.resolve(),extended=args.extended)

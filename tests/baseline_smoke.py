@@ -78,7 +78,7 @@ class FixtureHandler(BaseHTTPRequestHandler):
                 "type": "message",
                 "id": "baseline-message",
                 "role": "assistant",
-                "content": [{"type": "output_text", "text": "Baseline task" if title else "BASELINE_OK_169"}],
+                "content": [{"type": "output_text", "text": "Baseline task" if title else "BASELINE_OK"}],
             }
         events = [
             {"type": "response.created", "response": {"id": response_id}},
@@ -132,7 +132,7 @@ def run_tui(binary, workspace, environment):
                 if count > answered[probe]:
                     os.write(master, answer * (count - answered[probe]))
                     answered[probe] = count
-            if b"BASELINE_OK_169" in captured:
+            if b"BASELINE_OK" in captured:
                 os.write(master, b"\x04")
                 process.wait(timeout=15)
                 assert process.returncode == 0, process.returncode
@@ -155,8 +155,10 @@ def main():
     args = parser.parse_args()
     package = args.package.resolve()
     metadata = json.loads((package / "codex-package.json").read_text())
-    assert metadata["version"] == "0.169.0", metadata
-    assert metadata["target"] == "aarch64-unknown-linux-gnu", metadata
+    pin = json.loads((Path(__file__).resolve().parents[1] / "upstream.json").read_text())
+    version = pin["tag"].removeprefix("rust-v")
+    assert metadata["version"] == version, metadata
+    assert metadata["target"] == pin["target"], metadata
     binary = package / "bin/codex"
 
     with tempfile.TemporaryDirectory(prefix="codex-touch-baseline-") as temporary:
@@ -196,7 +198,7 @@ def main():
                 process.wait(timeout=5)
                 raise
 
-        assert run([binary, "--version"]).stdout.strip() == "codex-cli 0.169.0"
+        assert run([binary, "--version"]).stdout.strip() == f"codex-cli {version}"
         assert "Usage:" in run([binary, "--help"]).stdout
         for relative in ["bin/codex-code-mode-host", "bin/codex-exec-server"]:
             assert "Usage:" in run([package / relative, "--help"]).stdout
@@ -248,7 +250,7 @@ trust_level = "trusted"
                 binary, "exec", "--skip-git-repo-check", "--ephemeral", "--json",
                 "--dangerously-bypass-approvals-and-sandbox", "Run the local baseline fixture.",
             ])
-            assert "BASELINE_OK_169" in execution.stdout, execution.stdout[-6000:]
+            assert "BASELINE_OK" in execution.stdout, execution.stdout[-6000:]
             outputs = [item for request in server.requests for item in request.get("input", [])
                        if item.get("type") == "custom_tool_call_output" and item.get("call_id") == "baseline-tool"]
             assert outputs, "No result returned from the code-mode host"

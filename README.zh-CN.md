@@ -4,11 +4,11 @@
 
 为 Termux 中的 Codex 增加触摸操作，让手机上缺少 Shift 等组合键时，也能点击提示文字执行操作。
 
-本项目维护针对 **Codex 0.169.0** 的 Rust TUI 源码补丁和手机构建工具，生成独立的适配版客户端。使用已有的鼠标协议和运行时快捷键处理，不需要修改 Termux APK。项目独立维护，与 OpenAI 无隶属关系。
+本项目维护针对 **Codex 0.179.0** 的 Rust TUI 源码补丁和手机构建工具，生成独立的适配版客户端。使用已有的鼠标协议和运行时快捷键处理，不需要修改 Termux APK。项目独立维护，与 OpenAI 无隶属关系。
 
-当前版本 **0.3.0**。详见[版本记录](CHANGELOG.zh-CN.md)、[发布说明](docs/releases/v0.3.0.zh-CN.md)和 [v0.3.0 Release](https://github.com/Zircon10086/codex-touch/releases/tag/v0.3.0)。本次发布源码与校验文件，程序需要按下方步骤构建；没有预编译二进制附件。
+当前版本 **0.179.0**。详见[版本记录](CHANGELOG.zh-CN.md)、[发布说明](docs/releases/v0.179.0.zh-CN.md)和 [GitHub Release](https://github.com/Zircon10086/codex-touch/releases/tag/v0.179.0)。发布附件包含源码和 SHA-256 校验文件，客户端需要自行构建。
 
-0.3.0 新增恢复/分叉选择器、弹窗、补全及导航触摸，已于 2026-11-18 确认手机测试通过，见[覆盖与验收](docs/picker-touch.zh-CN.md)。
+从 0.179.0 起，项目版本号直接对应适配的 Codex 稳定版。2026-11-18 的[手机手动验收](docs/picker-touch.zh-CN.md)仅适用于旧版 v0.3.0。
 
 ## 功能与范围
 
@@ -39,7 +39,7 @@ bash scripts/build-touch.sh
 bash scripts/run-touch.sh
 ```
 
-默认构建目录为 `~/codex-touch-build`，生成包为 `packages/touch-pickers-0.169.0`。构建脚本拒绝覆盖现有包；后续构建可以用 `CODEX_TOUCH_PACKAGE` 指定新目录。无需先构建原版基线。
+默认构建目录为 `~/codex-touch-build`，生成包为 `packages/touch-pickers-0.179.0`。构建脚本拒绝覆盖现有包；后续构建可以用 `CODEX_TOUCH_PACKAGE` 指定新目录。无需先构建原版基线。
 
 启动器只设置 `CODEX_TOUCH=1`，不改变 HOME/CODEX_HOME。与日用 Codex 在相同用户环境下运行时，会共用配置和会话；需要隔离时另设 `CODEX_HOME`。它不替换日用 `codex` 命令。
 
@@ -47,14 +47,14 @@ bash scripts/run-touch.sh
 
 ## 验证与贡献
 
-0.3.0 于 2026-11-18 通过 1,297 项去重 Rust 回归，随后已确认手机测试通过；程序包和验收详情见[验证记录](docs/picker-touch.zh-CN.md)。
+本版的自动化检查和手动验收范围见[发布说明](docs/releases/v0.179.0.zh-CN.md)。
 
 2026-11-17：409 项去重 Rust 回归、隔离模型工具回合、SGR 鼠标 PTY 与终端恢复检查通过。用户已确认第一阶段主要点答路径可用，并在后续补齐后确认 Agent command center 与工作中断触摸测试通过。详细证据和待验收边界见[第一阶段记录](docs/phase1.zh-CN.md)及[快捷键记录](docs/shortcut-touch.zh-CN.md)；自动化测试不能替代 Android 输入法验收。
 
 ```sh
 bash scripts/check.sh
-bash scripts/check.sh --upstream-source "$HOME/codex-touch-build/upstream" --rust-tests
-bash scripts/check.sh --touch-package "$HOME/codex-touch-build/packages/touch-pickers-0.169.0"
+bash scripts/check.sh --upstream-source "$HOME/codex-touch-build/upstream-0.179.0" --rust-tests
+bash scripts/check.sh --touch-package "$HOME/codex-touch-build/packages/touch-pickers-0.179.0"
 ```
 
 基础检查只需要 Bash、Python 3.11+ 标准库、Git 和常见 Unix 工具。GitHub Actions 运行基础检查；Rust 编译和真实程序验收为显式的耗时步骤。贡献方式见 [CONTRIBUTING.md](CONTRIBUTING.zh-CN.md)。

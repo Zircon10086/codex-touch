@@ -8,10 +8,12 @@
 
 `test_prepare_lock.py` 检查发布锁文件修正只影响本地包版本，拒绝未知输入或错误输出校验值，并覆盖只读检查与重复执行。
 
+`test_prepare_v8.py` 通过合成数据检查缓存复用、损坏的下载、校验失败和符号链接拒绝行为。
+
 `baseline_smoke.py` 验证实际构建包的版本和辅助程序、app-server 初始化，以及回环假模型驱动的代码执行和回复；另在合成 PTY 中验证默认后台模式的 TUI，并停止测试后台服务。使用独立临时 HOME/CODEX_HOME，只向本机假服务发送合成数据。它需要先完成基线构建，通过统一入口显式运行：
 
 ```sh
-bash scripts/check.sh --baseline-package "$HOME/codex-touch-build/packages/baseline-0.169.0"
+bash scripts/check.sh --baseline-package "$HOME/codex-touch-build/packages/baseline-0.179.0"
 ```
 
 不传 `--baseline-package` 时不会执行已构建 Codex 的集成验收。
@@ -30,3 +32,5 @@ command center 与中断提示回归增加 `status_indicator` 筛选；`live_cen
 `scripts/check-docs.py` 验证英中文档配对、顶部语言链接、本地 Markdown 链接，以及两种语言 README 和 CHANGELOG 的当前版本号；已接入基础检查。
 
 开发版选择器/弹窗回归合并为一次去重 Rust 测试。执行器清除继承的 `CODEX_TOUCH`，确保默认关闭测试有效；任何筛选器没有匹配测试均报错。程序包检查改用 `touch_pty.py --extended`，覆盖命令补全、恢复列表工具栏/预览/取消/打开、通用模型弹窗和 CLI 直接恢复。使用新的 `touch-pickers` 构建；若仅复测历史 v0.2.0 PTY，可直接运行 Python 测试而不传 `--extended`。详见[覆盖记录](../docs/picker-touch.zh-CN.md)。
+
+在 0.179.0 中，扩展 PTY 先验证宽屏停靠命令中心的帮助打开和返回，再缩窄到 82 列验证全屏筛选、组合键搜索、返回和打开任务。

@@ -8,6 +8,8 @@ Make Codex usable by touch in Termux: open questions, choose answers, and eventu
 
 Version 0.1.0 established the scaffold. The [initial investigation](termux-touch.md) describes the input path. Phase one added opt-in asynchronous question controls against a pinned upstream version; see its [implementation and acceptance record](phase1.md). Version 0.2.0 includes those controls and the later shortcut, command center, and interrupt work. Version 0.3.0 adds resume/fork, dialogs, completion, and navigation controls. Automatic keyboard display remains unimplemented.
 
+From 0.179.0 the version tracks upstream. Question options register only when fully visible in the rendered viewport. The Other editor owns its input area. Each footer action gets its own binding, leaving blank and clipped areas inactive. Docked and modal command centers share upstream row identities and keyboard actions. The shortcut list derives text and hit regions from a single layout while the keyboard diagram retains upstream modifier handling.
+
 ## Implementation decisions
 
 1. Implement controls in the Codex Rust TUI, dispatching against rendered areas. Start with asynchronous questions; adapt synchronous question dialogs separately. Reuse the mouse protocol.
