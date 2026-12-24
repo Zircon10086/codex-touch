@@ -6,7 +6,7 @@
 
 本项目维护针对 **Codex 0.180.0** 的 Rust TUI 源码补丁和手机构建工具，生成独立的适配版客户端。使用已有的鼠标协议和运行时快捷键处理，不需要修改 Termux APK。项目独立维护，与 OpenAI 无隶属关系。
 
-当前版本 **0.180.0**。详见[版本记录](CHANGELOG.zh-CN.md)、[发布说明](docs/releases/v0.180.0.zh-CN.md)和 [GitHub Release](https://github.com/Zircon10086/codex-touch/releases/tag/v0.180.0)。可下载安装包和配套的 SHA-256 文件，也可以下载源码自行构建。
+当前版本 **0.180.0**。详见[版本记录](CHANGELOG.zh-CN.md)、[发布说明](docs/releases/v0.180.0.zh-CN.md)和 [GitHub Release](https://github.com/Zircon10086/codex-touch/releases/tag/v0.180.0)。本版仅提供源码包和 SHA-256 校验文件，请按下方步骤构建客户端。
 
 从 0.179.0 起，版本号对应构建触摸客户端所用的上游 Codex 版本。受管的本地 app-server 可以独立更新。2026-11-18 的[手机手动验收](docs/picker-touch.zh-CN.md)仅适用于旧版 v0.3.0。
 

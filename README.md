@@ -6,7 +6,7 @@ Touch controls for Codex in Termux. Tap shortcut hints to perform actions that w
 
 This project maintains a Rust TUI patch and on-device build tools for **Codex 0.180.0**. It builds a separate adapted client using the existing mouse protocol and runtime key bindings. No Termux APK modification is required. The project is independently maintained and is not affiliated with OpenAI.
 
-Current version **0.180.0**. See the [changelog](CHANGELOG.md), [release notes](docs/releases/v0.180.0.md) and [GitHub Release](https://github.com/Zircon10086/codex-touch/releases/tag/v0.180.0). Download the ARM64 Linux installer with its SHA-256 file, or build from the source archive.
+Current version **0.180.0**. See the [changelog](CHANGELOG.md), [release notes](docs/releases/v0.180.0.md) and [GitHub Release](https://github.com/Zircon10086/codex-touch/releases/tag/v0.180.0). This release contains the source archive and its SHA-256 checksum. Follow the build steps below to run the client.
 
 Starting with 0.179.0, the version identifies the upstream Codex source used to build the touch client. A managed local app-server can update independently. The [manual phone acceptance](docs/picker-touch.md) on 2026-11-18 applies to v0.3.0 only.
 

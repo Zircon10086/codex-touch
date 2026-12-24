@@ -10,7 +10,7 @@ No unreleased changes.
 
 - Port touch controls to Codex 0.180.0, preserving pane drag handling, painted row selection and the narrow timer layout.
 - Use `opt-level=1` across target crates for touch, baseline and test builds. This speeds up cold-start hashing while retaining the full executable check.
-- Ship an ARM64 Linux installer and a source archive with separate SHA-256 checksums.
+- Publish the source archive with a SHA-256 checksum.
 - Keep the app-server test input open until initialization completes.
 
 ## [0.179.0] - 2026-12-22
