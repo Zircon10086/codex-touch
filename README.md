@@ -4,11 +4,11 @@
 
 Touch controls for Codex in Termux. Tap shortcut hints to perform actions that would otherwise require Shift or other keyboard combinations on a phone.
 
-This project maintains a Rust TUI patch and on-device build tools for **Codex 0.179.0**. It builds a separate adapted client using the existing mouse protocol and runtime key bindings. No Termux APK modification is required. The project is independently maintained and is not affiliated with OpenAI.
+This project maintains a Rust TUI patch and on-device build tools for **Codex 0.180.0**. It builds a separate adapted client using the existing mouse protocol and runtime key bindings. No Termux APK modification is required. The project is independently maintained and is not affiliated with OpenAI.
 
-Current version **0.179.0**. See the [changelog](CHANGELOG.md), [release notes](docs/releases/v0.179.0.md) and [GitHub Release](https://github.com/Zircon10086/codex-touch/releases/tag/v0.179.0). The release contains source and SHA-256 checksums. Build the client using the steps below.
+Current version **0.180.0**. See the [changelog](CHANGELOG.md), [release notes](docs/releases/v0.180.0.md) and [GitHub Release](https://github.com/Zircon10086/codex-touch/releases/tag/v0.180.0). Download the ARM64 Linux installer with its SHA-256 file, or build from the source archive.
 
-Starting with 0.179.0, the project version matches the Codex stable release it supports. The [manual phone acceptance](docs/picker-touch.md) on 2026-11-18 applies to v0.3.0 only.
+Starting with 0.179.0, the version identifies the upstream Codex source used to build the touch client. A managed local app-server can update independently. The [manual phone acceptance](docs/picker-touch.md) on 2026-11-18 applies to v0.3.0 only.
 
 ## Features and scope
 
@@ -39,7 +39,7 @@ bash scripts/build-touch.sh
 bash scripts/run-touch.sh
 ```
 
-The default build directory is `~/codex-touch-build`; the output is `packages/touch-pickers-0.179.0`. Existing packages are never overwritten. Set `CODEX_TOUCH_PACKAGE` to a new directory for later builds. Building the unmodified baseline first is optional.
+The default build directory is `~/codex-touch-build`; the output is `packages/touch-pickers-0.180.0`. Existing packages are never overwritten. Set `CODEX_TOUCH_PACKAGE` to a new directory for later builds. Building the unmodified baseline first is optional.
 
 The launcher sets `CODEX_TOUCH=1` without changing HOME or CODEX_HOME. Running it as the same Linux user as your regular Codex shares configuration and sessions. Set a separate `CODEX_HOME` if you want isolation. It does not replace your regular `codex` command.
 
@@ -47,14 +47,14 @@ A full build downloads dependencies and uses substantial disk space. The initial
 
 ## Verification and contributions
 
-The [release notes](docs/releases/v0.179.0.md) describe automated coverage and the remaining manual checks for this version.
+The [release notes](docs/releases/v0.180.0.md) describe automated coverage and the remaining manual checks for this version.
 
 As of 2026-11-17, 409 distinct Rust regression tests, isolated model/tool round trips, SGR mouse PTY checks, and terminal restoration checks passed. On-device testing confirmed the main asynchronous answer paths, followed by the agent command center and interrupt hint fixes. Detailed evidence and remaining gaps are recorded in [phase one](docs/phase1.md) and [shortcut testing](docs/shortcut-touch.md). Automated tests do not establish Android keyboard behavior.
 
 ```sh
 bash scripts/check.sh
-bash scripts/check.sh --upstream-source "$HOME/codex-touch-build/upstream-0.179.0" --rust-tests
-bash scripts/check.sh --touch-package "$HOME/codex-touch-build/packages/touch-pickers-0.179.0"
+bash scripts/check.sh --upstream-source "$HOME/codex-touch-build/upstream-0.180.0" --rust-tests
+bash scripts/check.sh --touch-package "$HOME/codex-touch-build/packages/touch-pickers-0.180.0"
 ```
 
 Basic checks require Bash, Python 3.11+ with its standard library, Git, and common Unix tools. GitHub Actions runs those checks. Rust compilation and actual-package validation are explicit, longer-running steps. See [CONTRIBUTING.md](CONTRIBUTING.md) to contribute.

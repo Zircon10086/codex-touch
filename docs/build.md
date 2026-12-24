@@ -6,7 +6,7 @@
 
 Verified: an ARM64 Android phone, a Termux terminal, Debian chroot, and a GNU/glibc toolchain. The pinned target is `aarch64-unknown-linux-gnu`. Compile and run inside Debian, with input/output connected directly to Termux's PTY.
 
-This repository does not install or manage chroot. Prepare a working Debian environment first. Device-specific launchers, a root command bridge, and the Android SDK are not required. Native Termux's Bionic compiler cannot directly replace the glibc compiler used here. Other Linux userspaces may work, but proot and other CPU architectures are unverified.
+This repository does not install or manage chroot. Prepare a working Debian environment first. Device-specific launchers, a root command bridge, and the Android SDK are not required. Native Termux's Bionic compiler cannot directly replace the glibc compiler used here. On ARM64, PRoot launch checks covered the prebuilt client in an existing Debian 13 fixture. Other architectures remain unverified.
 
 Keep the clone, upstream sources, Cargo caches, and executable packages on the Debian Linux filesystem, such as `$HOME`. Do not put build output on `/sdcard` or Android shared storage. If the project repository itself is on shared storage, invoke scripts through `bash`.
 
@@ -45,15 +45,17 @@ Default directories:
 
 ```text
 ~/codex-touch-build/
-  upstream-0.179.0/             Pinned upstream source with the patch
-  baseline-upstream-0.179.0/    Optional unpatched baseline source
-  target-0.179.0/               Rust incremental cache
+  upstream-0.180.0/             Pinned upstream source with the patch
+  baseline-upstream-0.180.0/    Optional unpatched baseline source
+  target-0.180.0/               Rust incremental cache
   downloads/                    Upstream packaging dependencies
   logs/                         Build logs
-  packages/touch-pickers-0.179.0/ Complete adapted package
+  packages/touch-pickers-0.180.0/ Complete adapted package
 ```
 
-Builds default to one Cargo job, the `dev-small` profile, LLD and `--locked`. Codex helpers compile locally. The scripts download or reuse the sandboxed ARM64 V8 archive and matching Rust bindings. They verify both SHA-256 digests against the pinned upstream commit before passing the pair to the packager. This avoids a local Bazel build. The upstream packager verifies ripgrep. Building does not start a Codex session or read your normal API configuration.
+Builds default to one Cargo job, the `dev-small` profile with `opt-level=1`, LLD and `--locked`. Codex helpers compile locally. The scripts download or reuse the sandboxed ARM64 V8 archive and matching Rust bindings. They verify both SHA-256 digests against the pinned upstream commit before passing the pair to the packager. This avoids a local Bazel build. The upstream packager verifies ripgrep. Building does not start a Codex session or read your normal API configuration.
+
+The touch, baseline and Rust test scripts use `opt_level` from `upstream.json` to set `CARGO_PROFILE_DEV_SMALL_OPT_LEVEL` for all target crates. When starting a managed server process, the client still computes the full executable digest. Prebuilt V8 and ripgrep retain their upstream build settings.
 
 Initial downloads and compilation take time. On the development phone, the first baseline attempt through successful packaging took about 42.5 minutes, including download, debugging, and cooling. Incremental builds are much faster. See the [baseline measurements](baseline-build.md) and [current feature record](shortcut-touch.md); these observations are not minimum requirements.
 
@@ -90,8 +92,8 @@ To return to a retained older package, point `CODEX_TOUCH_PACKAGE` to it. `CODEX
 ## Validation
 
 ```sh
-bash scripts/check.sh --upstream-source "$HOME/codex-touch-build/upstream-0.179.0" --rust-tests
-bash scripts/check.sh --touch-package "$HOME/codex-touch-build/packages/touch-pickers-0.179.0"
+bash scripts/check.sh --upstream-source "$HOME/codex-touch-build/upstream-0.180.0" --rust-tests
+bash scripts/check.sh --touch-package "$HOME/codex-touch-build/packages/touch-pickers-0.180.0"
 ```
 
 Both are longer-running checks. The first Rust test build adds compilation caches; package checks start temporary local services and pseudoterminals. Android touch, keyboard behavior, and other Termux versions still need device testing.

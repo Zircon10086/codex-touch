@@ -9,6 +9,9 @@ python3 -B "$project_root/scripts/prepare-touch.py" "$source_root" --check
 export CARGO_TARGET_DIR="${CODEX_TOUCH_TARGET_DIR:-$build_root/target-$version}"
 export CARGO_BUILD_JOBS="${CODEX_TOUCH_JOBS:-1}"
 export CARGO_NET_GIT_FETCH_WITH_CLI=true
+# Apply the pinned optimization level to all target crates in dev-small.
+export CARGO_PROFILE_DEV_SMALL_OPT_LEVEL
+CARGO_PROFILE_DEV_SMALL_OPT_LEVEL="$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["opt_level"])' "$project_root/upstream.json")"
 export CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUSTFLAGS='-C link-arg=-fuse-ld=lld'
 export RUSTUP_TOOLCHAIN="$toolchain"
 # Match upstream rust-ci-full-nextest-platform.yml for app-level async tests.

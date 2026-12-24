@@ -62,8 +62,8 @@ git -c safe.directory="$(pwd -P)" status
 
 ```sh
 # 从 codex-touch 仓库目录执行，输出保持原累计补丁文件名
-git -C "$HOME/codex-touch-build/upstream-0.179.0" diff --binary HEAD -- codex-rs/tui > src/async-question-touch.patch
-python3 -B scripts/prepare-touch.py "$HOME/codex-touch-build/upstream-0.179.0" --check
+git -C "$HOME/codex-touch-build/upstream-0.180.0" diff --binary HEAD -- codex-rs/tui > src/async-question-touch.patch
+python3 -B scripts/prepare-touch.py "$HOME/codex-touch-build/upstream-0.180.0" --check
 ```
 
 仅导出 TUI 目录，已知 Cargo.lock 元数据修正由 `prepare-lock.py` 独立维护。不要夹带其他源码改动。Rust 测试筛选位于 `scripts/test-touch.sh`；新增范围应接入统一入口，不能只在本地单独运行。

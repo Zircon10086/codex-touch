@@ -178,15 +178,33 @@ def main():
             "TMPDIR": str(root),
         }
 
-        def run(arguments, *, input_text=None):
+        def run(arguments, *, request=None):
             process = subprocess.Popen(
                 [str(x) for x in arguments], cwd=workspace, env=environment,
-                stdin=subprocess.PIPE if input_text is not None else subprocess.DEVNULL,
+                stdin=subprocess.PIPE if request is not None else subprocess.DEVNULL,
                 stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
                 start_new_session=True,
             )
             try:
-                stdout, stderr = process.communicate(input=input_text, timeout=60)
+                # EOF closes the stdio transport. Keep it open until the RPC reply arrives.
+                received = bytearray()
+                if request is not None:
+                    process.stdin.write(json.dumps(request) + "\n")
+                    process.stdin.flush()
+                    deadline = time.monotonic() + 30
+                    while True:
+                        remaining = deadline - time.monotonic()
+                        if remaining <= 0 or not select.select([process.stdout], [], [], remaining)[0]:
+                            raise TimeoutError("Timed out waiting for app-server initialization")
+                        chunk = os.read(process.stdout.fileno(), 65536)
+                        if not chunk:
+                            break
+                        received.extend(chunk)
+                        if any(json.loads(line).get("id") == request["id"]
+                               for line in received.split(b"\n")[:-1]):
+                            break
+                stdout, stderr = process.communicate(timeout=60)
+                stdout = received.decode() + stdout
                 if process.returncode:
                     raise AssertionError(f"{arguments[0]} exited {process.returncode}:\n{stderr[-6000:]}")
                 return subprocess.CompletedProcess(arguments, process.returncode, stdout, stderr)
@@ -210,7 +228,7 @@ def main():
             "clientInfo": {"name": "codex-touch-baseline", "version": "0.1.0"},
             "capabilities": {"experimentalApi": True},
         }}
-        handshake = run([binary, "app-server"], input_text=json.dumps(request) + "\n")
+        handshake = run([binary, "app-server"], request=request)
         replies = [json.loads(line) for line in handshake.stdout.splitlines()]
         assert any(reply.get("id") == 1 and "result" in reply for reply in replies), replies
         print("PASS: app-server initialization.")

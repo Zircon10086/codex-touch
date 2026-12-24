@@ -6,7 +6,7 @@
 
 已验证：ARM64 Android 手机，Termux 终端，Debian chroot，GNU/glibc 工具链。目标固定为 `aarch64-unknown-linux-gnu`。构建和程序运行都在 Debian 环境内完成，终端输入输出直接连接 Termux 的 PTY。
 
-本仓库不安装或管理 chroot。先准备可工作的 Debian 环境；当前发布流程不要求本机专用的启动器、root 命令桥或 Android SDK。原生 Termux 的 Bionic 编译器不能直接替代这里的 glibc 编译器。其他 Linux 用户环境可能可行，但尚未验证 proot 或其他 CPU 架构。
+本仓库不安装或管理 chroot。先准备可工作的 Debian 环境；当前发布流程不要求本机专用的启动器、root 命令桥或 Android SDK。原生 Termux 的 Bionic 编译器不能直接替代这里的 glibc 编译器。已在现有 ARM64 Debian 13 测试环境中通过 PRoot 验证预编译客户端的启动。其他 CPU 架构尚未验证。
 
 将克隆、源码、Cargo 缓存和可执行包放在 Debian 的 Linux 文件系统，例如 `$HOME`。不要将构建输出放到 `/sdcard` 或 Android 共享存储。仓库本身若放在共享存储，脚本须用 `bash` 调用。
 
@@ -45,15 +45,17 @@ bash scripts/run-touch.sh
 
 ```text
 ~/codex-touch-build/
-  upstream-0.179.0/             固定上游源码及补丁
-  baseline-upstream-0.179.0/    可选的无补丁基线源码
-  target-0.179.0/               Rust 增量缓存
+  upstream-0.180.0/             固定上游源码及补丁
+  baseline-upstream-0.180.0/    可选的无补丁基线源码
+  target-0.180.0/               Rust 增量缓存
   downloads/                    上游打包依赖
   logs/                         构建日志
-  packages/touch-pickers-0.179.0/ 完整适配包
+  packages/touch-pickers-0.180.0/ 完整适配包
 ```
 
-构建默认使用单个 Cargo 任务、`dev-small`、LLD 和 `--locked`。Codex 辅助程序在本机编译。脚本从上游固定提交读取 V8 校验值，下载或复用带沙箱的 ARM64 库和配套 Rust 绑定。两份文件通过 SHA-256 校验后，脚本将它们传给上游打包器，无需本机安装 Bazel。ripgrep 由上游打包工具校验。构建过程不启动 Codex 会话，也不读取日用 API 配置。
+构建默认使用单个 Cargo 任务、`dev-small`（`opt-level=1`）、LLD 和 `--locked`。Codex 辅助程序在本机编译。脚本从上游固定提交读取 V8 校验值，下载或复用带沙箱的 ARM64 库和配套 Rust 绑定。两份文件通过 SHA-256 校验后，脚本将它们传给上游打包器，无需本机安装 Bazel。ripgrep 由上游打包工具校验。构建过程不启动 Codex 会话，也不读取日用 API 配置。
+
+触摸包、基线构建和 Rust 测试都从 `upstream.json` 读取 `opt_level`，通过 `CARGO_PROFILE_DEV_SMALL_OPT_LEVEL` 设置整个目标的优化级别。冷启动受管服务时，客户端要对后台程序计算完整摘要。优化后仍保留这项检查。预编译的 V8 和 ripgrep 沿用上游发布配置。
 
 首次下载和编译耗时较长。既有手机的基线首次尝试至成功约 42.5 分钟，包含下载、排障和降温；增量开发包通常快得多。空间与时间实测见[基线记录](baseline-build.zh-CN.md)和[当前功能记录](shortcut-touch.zh-CN.md)，不要把实测值当作最低资源要求。
 
@@ -90,8 +92,8 @@ CODEX_TOUCH_PACKAGE="$HOME/codex-touch-build/packages/touch-local" bash scripts/
 ## 验收
 
 ```sh
-bash scripts/check.sh --upstream-source "$HOME/codex-touch-build/upstream-0.179.0" --rust-tests
-bash scripts/check.sh --touch-package "$HOME/codex-touch-build/packages/touch-pickers-0.179.0"
+bash scripts/check.sh --upstream-source "$HOME/codex-touch-build/upstream-0.180.0" --rust-tests
+bash scripts/check.sh --touch-package "$HOME/codex-touch-build/packages/touch-pickers-0.180.0"
 ```
 
 两项均属于耗时检查。Rust 测试首次会增加编译缓存；程序包检查启动临时本机服务和伪终端。真实 Android 点按、软键盘以及不同 Termux 版本仍需实际设备验收。

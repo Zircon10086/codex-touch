@@ -61,8 +61,8 @@ Actual-package validation is described in [phase one](phase1.md). `--rust-tests`
 Keep the upstream checkout's HEAD at the commit pinned in `upstream.json`. Do not commit adaptations in that checkout and move HEAD away from the baseline. The patch in this repository is the versioned adaptation. After editing, mark each new file with `git add -N <specific-new-file>` in the upstream checkout, then export from the codex-touch repository:
 
 ```sh
-git -C "$HOME/codex-touch-build/upstream-0.179.0" diff --binary HEAD -- codex-rs/tui > src/async-question-touch.patch
-python3 -B scripts/prepare-touch.py "$HOME/codex-touch-build/upstream-0.179.0" --check
+git -C "$HOME/codex-touch-build/upstream-0.180.0" diff --binary HEAD -- codex-rs/tui > src/async-question-touch.patch
+python3 -B scripts/prepare-touch.py "$HOME/codex-touch-build/upstream-0.180.0" --check
 ```
 
 Export only the TUI directory. `prepare-lock.py` maintains the known Cargo.lock metadata correction separately. Do not include unrelated edits. Register additional Rust test filters in `scripts/test-touch.sh` rather than relying on an unrecorded local command.

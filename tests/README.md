@@ -13,7 +13,7 @@ Add tests for observable behavior and register them with `scripts/check.sh`. Pre
 `baseline_smoke.py` checks the built package's version and helpers, app-server initialization, and a loopback model-driven code-execution round trip. It also exercises the default-daemon TUI in a synthetic PTY and stops the test daemon. It uses temporary HOME/CODEX_HOME and sends only synthetic data to a local service:
 
 ```sh
-bash scripts/check.sh --baseline-package "$HOME/codex-touch-build/packages/baseline-0.179.0"
+bash scripts/check.sh --baseline-package "$HOME/codex-touch-build/packages/baseline-0.180.0"
 ```
 
 Without `--baseline-package`, basic checks do not launch a built Codex package.
